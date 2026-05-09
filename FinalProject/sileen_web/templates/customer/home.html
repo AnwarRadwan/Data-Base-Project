@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | Sileen Boutique{% endblock %}
+
+{% block content %}
+<div class="customer-home">
+    <div class="welcome-section">
+        <h1>Welcome Back</h1>
+        <p class="welcome-subtitle">Explore the latest trends in our modest collection.</p>
+    </div>
+
+    <!-- Mini Hero Section for Customer -->
+    <section class="hero" style="min-height: 40vh; margin: 20px; border-radius: 15px; overflow: hidden;">
+        <div class="hero-content">
+            <h2>New Season Styles</h2>
+            <p>Elevate your wardrobe with our stunning new arrivals.</p>
+            <a href="{{ url_for('products') }}" class="btn">Shop Now</a>
+        </div>
+    </section>
+
+    <!-- Categories Display -->
+    <section class="home-section" style="padding: 40px 20px;">
+        <h2 class="section-title"
+            style="text-align: center; font-size: 2.2rem; margin-bottom: 30px; color: var(--deep-burgundy);">Browse
+            Categories</h2>
+        <div class="categories-grid" style="display: flex; justify-content: center; gap: 25px; flex-wrap: wrap;">
+            {% if categories %}
+            {% for category in categories %}
+            <a href="{{ url_for('category_products', category_id=category.category_id) }}" class="category-card"
+                style="position: relative; overflow: hidden; border-radius: 12px; width: 250px; height: 300px; display: block; box-shadow: var(--shadow-soft);">
+                {% if category.image_path %}
+                <img src="{{ url_for('static', filename=category.image_path) }}" alt="{{ category.name }}"
+                    style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;">
+                {% else %}
+                <div
+                    style="width: 100%; height: 100%; background: var(--soft-pink); display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+                    ✨</div>
+                {% endif %}
+                <div class="category-overlay"
+                    style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.9); padding: 15px; text-align: center;">
+                    <h3 style="margin: 0; color: var(--deep-burgundy); font-weight: 700; font-size: 1.2rem;">{{
+                        category.name }}</h3>
+                </div>
+            </a>
+            {% endfor %}
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="home-section" style="padding: 60px 20px; background: #FFF5F7;">
+        <h2 class="section-title"
+            style="text-align: center; font-size: 2.2rem; margin-bottom: 40px; color: var(--deep-burgundy);">Featured
+            Items</h2>
+        <div class="products-grid"
+            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto;">
+            {% if featured_products %}
+            {% for product in featured_products %}
+            <div class="product-card">
+                <a href="{{ url_for('product_details', item_id=product.item_id) }}" style="text-decoration: none;">
+                    <div class="product-image">
+                        {% if product.image_path %}
+                        <img src="{{ url_for('static', filename=product.image_path) }}" alt="{{ product.name }}"
+                            style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                        <span class="product-icon">👗</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                        <div class="product-price">
+                            <span class="value">${{ "%.2f"|format(product.unit_price) }}</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p style="text-align: center; grid-column: 1/-1; color: #666;">Check back soon for featured items!</p>
+            {% endif %}
+        </div>
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="{{ url_for('products') }}" class="btn">View All Products</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

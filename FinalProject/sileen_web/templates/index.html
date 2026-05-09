@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>New Modest Collection</h1>
+        <p>Discover the elegance of our latest arrivals. Perfectly designed for you.</p>
+        <a href="{{ url_for('products') }}" class="btn">Browse Shop</a>
+    </div>
+</section>
+
+<!-- Selected Categories Section -->
+<section class="home-section" style="padding: 60px 20px; text-align: center;">
+    <h2 class="section-title" style="font-size: 2.5rem; margin-bottom: 40px; color: var(--deep-burgundy);">Shop by
+        Category</h2>
+    <div class="categories-grid" style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
+        {% if selected_categories %}
+        {% for category in selected_categories %}
+        <a href="{{ url_for('category_products', category_id=category.category_id) }}" class="category-card"
+            style="position: relative; overflow: hidden; border-radius: 15px; width: 300px; height: 350px; display: block; box-shadow: 0 10px 20px rgba(0,0,0,0.1);">
+            {% if category.image_path %}
+            <img src="{{ url_for('static', filename=category.image_path) }}" alt="{{ category.name }}"
+                style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;">
+            {% else %}
+            <div
+                style="width: 100%; height: 100%; background: var(--soft-pink); display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+                ✨</div>
+            {% endif %}
+            <div class="category-overlay"
+                style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.9); padding: 15px; text-align: center;">
+                <h3 style="margin: 0; color: var(--deep-burgundy); font-weight: 700;">{{ category.name }}</h3>
+            </div>
+        </a>
+        {% endfor %}
+        {% endif %}
+    </div>
+</section>
+
+<!-- Best Sellers Section -->
+{% if best_sellers %}
+<section class="home-section" style="padding: 60px 20px; background: #fffcfc;">
+    <h2 class="section-title"
+        style="text-align: center; font-size: 2.5rem; margin-bottom: 40px; color: var(--deep-burgundy);">Best Sellers 🔥
+    </h2>
+    <div class="products-grid"
+        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto;">
+        {% for product in best_sellers %}
+        <div class="product-card" style="position: relative;">
+            <div
+                style="position: absolute; top: 10px; left: 10px; background: #D88E98; color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; z-index: 2;">
+                Sold: {{ product.total_sold }}
+            </div>
+            <a href="{{ url_for('product_details', item_id=product.item_id) }}" style="text-decoration: none;">
+                <div class="product-image">
+                    {% if product.image_path %}
+                    <img src="{{ url_for('static', filename=product.image_path) }}" alt="{{ product.name }}"
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                    <span class="product-icon">👗</span>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <div class="product-price">
+                        <span class="value">${{ "%.2f"|format(product.unit_price) }}</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Products Section -->
+<section class="home-section" style="padding: 60px 20px; background: #FFF5F7;">
+    <h2 class="section-title"
+        style="text-align: center; font-size: 2.5rem; margin-bottom: 40px; color: var(--deep-burgundy);">Featured
+        Products
+    </h2>
+    <div class="products-grid"
+        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto;">
+        {% if featured_products %}
+        {% for product in featured_products %}
+        <div class="product-card">
+            <a href="{{ url_for('product_details', item_id=product.item_id) }}" style="text-decoration: none;">
+                <div class="product-image">
+                    {% if product.image_path %}
+                    <img src="{{ url_for('static', filename=product.image_path) }}" alt="{{ product.name }}"
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                    <span class="product-icon">👗</span>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <div class="product-price">
+                        <span class="value">${{ "%.2f"|format(product.unit_price) }}</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p style="text-align: center; grid-column: 1/-1;">No featured products available.</p>
+        {% endif %}
+    </div>
+    <div style="text-align: center; margin-top: 40px;">
+        <a href="{{ url_for('products') }}" class="btn">View All Products</a>
+    </div>
+</section>
+{% endblock %}

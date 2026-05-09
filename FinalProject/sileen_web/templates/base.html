@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sileen Boutique{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <header>
+        <div class="logo-container">
+            <!-- Restored text logo -->
+            <a href="{{ url_for('home') }}" class="brand-text">
+                Sileen Boutique
+            </a>
+        </div>
+        <nav>
+            <ul>
+                {% if request.endpoint not in ['login', 'signup'] %}
+                <li style="margin-right: auto; padding-right: 20px; position: relative;">
+                    <form action="{{ url_for('search') }}" method="GET" style="display: flex; align-items: center;">
+                        <input type="text" id="searchInput" name="q" placeholder="Search products..." required
+                            autocomplete="off"
+                            style="padding: 6px 10px; border: 1px solid #ddd; border-radius: 20px 0 0 20px; outline: none; font-size: 0.9rem;">
+                        <button type="submit"
+                            style="background: var(--primary-pink); color: white; border: none; padding: 6px 12px; border-radius: 0 20px 20px 0; cursor: pointer; font-size: 0.9rem;">
+                            🔎
+                        </button>
+                    </form>
+                    <div id="searchSuggestions"
+                        style="position: absolute; top: 40px; left: 0; background: white; width: 250px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); display: none; z-index: 1000; overflow: hidden; border: 1px solid #eee;">
+                    </div>
+                </li>
+                {% endif %}
+
+                <script>
+                    const searchInput = document.getElementById('searchInput');
+                    const suggestionsBox = document.getElementById('searchSuggestions');
+
+                    searchInput.addEventListener('input', function () {
+                        const query = this.value;
+                        if (query.length < 2) {
+                            suggestionsBox.style.display = 'none';
+                            return;
+                        }
+
+                        fetch(`/api/search_suggestions?q=${encodeURIComponent(query)}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.length > 0) {
+                                    suggestionsBox.innerHTML = '';
+                                    data.forEach(item => {
+                                        const div = document.createElement('div');
+                                        div.style.padding = '10px';
+                                        div.style.borderBottom = '1px solid #f5f5f5';
+                                        div.style.cursor = 'pointer';
+                                        div.style.display = 'flex';
+                                        div.style.alignItems = 'center';
+                                        div.style.transition = 'background 0.2s';
+
+                                        // Highlight on hover
+                                        div.onmouseover = () => div.style.background = '#fcfcfc';
+                                        div.onmouseout = () => div.style.background = 'white';
+
+                                        // Image if available
+                                        if (item.image_path) {
+                                            const img = document.createElement('img');
+                                            img.src = "/static/" + item.image_path;
+                                            img.style.width = '30px';
+                                            img.style.height = '30px';
+                                            img.style.objectFit = 'cover';
+                                            img.style.borderRadius = '4px';
+                                            img.style.marginRight = '10px';
+                                            div.appendChild(img);
+                                        }
+
+                                        const span = document.createElement('span');
+                                        span.textContent = item.name;
+                                        span.style.fontSize = '0.9rem';
+                                        span.style.color = '#333';
+                                        div.appendChild(span);
+
+                                        div.onclick = () => {
+                                            window.location.href = `/product/${item.item_id}`;
+                                        };
+
+                                        suggestionsBox.appendChild(div);
+                                    });
+                                    suggestionsBox.style.display = 'block';
+                                } else {
+                                    suggestionsBox.style.display = 'none';
+                                }
+                            })
+                            .catch(err => console.error('Error fetching suggestions:', err));
+                    });
+
+                    // Hide on click outside
+                    document.addEventListener('click', function (e) {
+                        if (!searchInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
+                            suggestionsBox.style.display = 'none';
+                        }
+                    });
+                </script>
+                {% if request.endpoint not in ['login', 'signup'] %}
+                {% if session.get('user_id') %}
+                <li><a href="{{ url_for('customer_home') }}">Home</a></li>
+                {% else %}
+                <li><a href="{{ url_for('home') }}">Home</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('products') }}">Products</a></li>
+                <li>
+                    <a href="#" onclick="document.getElementById('navFilterModal').style.display='flex'; return false;"
+                        style="cursor: pointer;">Filter</a>
+                </li>
+                {% endif %}
+                {% if session.get('user_id') %}
+                <!-- Removed duplicate placeholder Shop link -->
+
+                <li>
+                    <a href="{{ url_for('view_cart') }}" class="cart-link" style="position: relative;">
+                        Cart 🛒
+                        {% if session.get('cart') %}
+                        <span
+                            style="background: var(--primary-pink); color: white; border-radius: 50%; padding: 2px 6px; font-size: 0.8rem; position: absolute; top: -5px; right: -10px;">
+                            {{ session.get('cart')|length }}
+                        </span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li><a href="{{ url_for('order_history') }}">My Orders</a></li>
+                <li><a href="{{ url_for('logout') }}">Logout</a></li>
+                {% else %}
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+                <li><a href="{{ url_for('signup') }}">Sign Up</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <footer>
+        <p>&copy; 2026 Sileen Boutique. All rights reserved.</p>
+    </footer>
+    <div id="navFilterModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center;">
+        <div
+            style="background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 400px; position: relative;">
+            <button onclick="document.getElementById('navFilterModal').style.display='none'"
+                style="position: absolute; top: 15px; right: 15px; border: none; background: none; font-size: 1.2rem; cursor: pointer;">&times;</button>
+            <h2 style="margin-top: 0; margin-bottom: 20px; color: var(--primary-pink);">
+                {% if category %}Filter {{ category.name }}{% else %}Filter Products{% endif %}
+            </h2>
+
+            <form
+                action="{% if category %}{{ url_for('category_products', category_id=category.category_id) }}{% else %}{{ url_for('search') }}{% endif %}"
+                method="GET">
+                <!-- Preserve existing search query if any -->
+                <input type="hidden" name="q" value="{{ request.args.get('q', '') }}">
+
+                {% if not category %}
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Category</label>
+                    <select name="category_id"
+                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: white;">
+                        <option value="">All Categories</option>
+                        {% for cat in all_categories %}
+                        <option value="{{ cat.category_id }}" {% if
+                            request.args.get('category_id')|string==cat.category_id|string %}selected{% endif %}>{{
+                            cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Price Range ($)</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" name="min_price" placeholder="Min"
+                            value="{{ request.args.get('min_price', '') }}"
+                            style="width: 50%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                        <input type="number" name="max_price" placeholder="Max"
+                            value="{{ request.args.get('max_price', '') }}"
+                            style="width: 50%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Sort By</label>
+                    <select name="sort"
+                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: white;">
+                        <option value="default" {% if request.args.get('sort')=='default' %}selected{% endif %}>Default
+                        </option>
+                        <option value="price_asc" {% if request.args.get('sort')=='price_asc' %}selected{% endif %}>
+                            Price: Low to High</option>
+                        <option value="price_desc" {% if request.args.get('sort')=='price_desc' %}selected{% endif %}>
+                            Price: High to Low</option>
+                        <option value="name_asc" {% if request.args.get('sort')=='name_asc' %}selected{% endif %}>Name:
+                            A-Z</option>
+                    </select>
+                </div>
+
+                <button type="submit"
+                    style="width: 100%; background: var(--primary-pink); color: white; padding: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Apply
+                    Filters</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('navFilterModal');
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}Products | Sileen Boutique{% endblock %}
+
+{% block content %}
+<section class="products-page">
+    <div class="products-header">
+        <h1>Our Collection</h1>
+        <p class="products-subtitle">Discover Your Style</p>
+    </div>
+
+    <!-- Container for sidebar layout -->
+    <div class="products-layout" style="display: flex; gap: 40px; max-width: 1400px; margin: 0 auto;">
+
+        <!-- Filters Sidebar -->
+        <aside class="filters-sidebar"
+            style="flex: 0 0 250px; background: white; padding: 25px; border-radius: 12px; box-shadow: var(--shadow-soft);">
+            <h3 style="margin-top: 0; margin-bottom: 20px; color: var(--primary-pink);">Filters</h3>
+
+            <!-- Modified form to match the style of category_products and handle main products page context -->
+            <form action="{{ url_for('products') }}" method="GET">
+                <!-- Category Filter -->
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Category</label>
+                    <select name="category_id"
+                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: white;">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.category_id }}" {% if
+                            request.args.get('category_id')|string==cat.category_id|string %}selected{% endif %}>
+                            {{ cat.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Price Filter -->
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Price Range ($)</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" name="min_price" placeholder="Min"
+                            value="{{ request.args.get('min_price', '') }}"
+                            style="width: 50%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                        <input type="number" name="max_price" placeholder="Max"
+                            value="{{ request.args.get('max_price', '') }}"
+                            style="width: 50%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    </div>
+                </div>
+
+                <!-- Sort Filter -->
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Sort By</label>
+                    <select name="sort"
+                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: white;">
+                        <option value="default" {% if request.args.get('sort')=='default' %}selected{% endif %}>Default
+                        </option>
+                        <option value="price_asc" {% if request.args.get('sort')=='price_asc' %}selected{% endif %}>
+                            Price: Low to High</option>
+                        <option value="price_desc" {% if request.args.get('sort')=='price_desc' %}selected{% endif %}>
+                            Price: High to Low</option>
+                        <option value="name_asc" {% if request.args.get('sort')=='name_asc' %}selected{% endif %}>Name:
+                            A-Z</option>
+                    </select>
+                </div>
+
+                <button type="submit"
+                    style="width: 100%; background: var(--primary-pink); color: white; padding: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                    Apply Filters
+                </button>
+
+                {% if request.args %}
+                <a href="{{ url_for('products') }}"
+                    style="display: block; text-align: center; margin-top: 15px; color: #666; text-decoration: none;">
+                    Clear Filters
+                </a>
+                {% endif %}
+            </form>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div style="flex: 1;">
+            {% if not show_products %}
+
+            <!-- Categories Display (Main View) -->
+            <div class="categories-display">
+                <h2 style="margin-top: 0; margin-bottom: 30px; font-size: 1.8rem;">Browse by Category</h2>
+                <div class="products-grid">
+                    {% for cat in categories %}
+                    <!-- We can reuse the product-card class with some inline modifications for category display -->
+                    <div class="product-card">
+                        <a href="{{ url_for('products', category_id=cat.category_id) }}" class="product-image-link">
+                            <div class="product-image" style="height: 300px; padding: 0;">
+                                {% if cat.image_path %}
+                                <img src="{{ url_for('static', filename=cat.image_path) }}" alt="{{ cat.name }}"
+                                    style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                <!-- Provide default icons based on category name if possible -->
+                                <span class="product-icon" style="line-height: 300px;">
+                                    {% if 'Dress' in cat.name %}👗{% elif 'Hijab' in cat.name %}🧕{% else %}✨{% endif %}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </a>
+                        <div class="product-info" style="text-align: center;">
+                            <a href="{{ url_for('products', category_id=cat.category_id) }}" class="product-name-link">
+                                <h3 class="product-name" style="margin-bottom: 10px;">{{ cat.name }}</h3>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% else %}
+
+            <!-- Products View (Filtered View) -->
+            <div class="products-header-bar"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0; font-size: 1.8rem;">
+                    {% if request.args.get('category_id') %}
+                    {% for cat in categories %}
+                    {% if cat.category_id == request.args.get('category_id')|int %}
+                    {{ cat.name }}
+                    {% endif %}
+                    {% endfor %}
+                    {% else %}
+                    All Products
+                    {% endif %}
+                </h2>
+                <span style="color: #666;">Showing {{ products|length }} items</span>
+            </div>
+
+            <div class="products-grid">
+                {% if products %}
+                {% for product in products %}
+                <div class="product-card">
+                    <a href="{{ url_for('product_details', item_id=product.item_id) }}" class="product-image-link">
+                        <div class="product-image">
+                            {% if product.image_path %}
+                            <img src="{{ url_for('static', filename=product.image_path) }}" alt="{{ product.name }}"
+                                style="width: 100%; height: 250px; object-fit: cover; border-radius: 8px;">
+                            {% else %}
+                            <span class="product-icon">👗</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div class="product-info">
+                        <a href="{{ url_for('product_details', item_id=product.item_id) }}" class="product-name-link">
+                            <h3 class="product-name">{{ product.name }}</h3>
+                        </a>
+
+                        <div class="product-details">
+                            <div class="product-price">
+                                <span class="label">Price</span>
+                                <span class="value">${{ "%.2f"|format(product.unit_price) }}</span>
+                            </div>
+                            <div class="product-stock">
+                                <span class="label">In Stock</span>
+                                <span class="value"
+                                    style="{% if product.stock_quantity <= 5 %}color: #d32f2f;{% else %}color: #2e7d32;{% endif %} font-weight: bold;">
+                                    {{ product.stock_quantity }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="product-buttons">
+                            <a href="{{ url_for('product_details', item_id=product.item_id) }}"
+                                class="view-details-btn">View Details</a>
+                            <form action="{{ url_for('add_to_cart', item_id=product.item_id) }}" method="POST"
+                                style="flex: 1;">
+                                <button type="submit" class="add-to-cart-btn" {% if product.stock_quantity <=0
+                                    %}disabled style="opacity: 0.5; cursor: not-allowed;" {% endif %}>
+                                    Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="no-products" style="grid-column: 1 / -1;">
+                    <p>No products found matching your criteria.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

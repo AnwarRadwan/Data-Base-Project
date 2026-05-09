@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice #{{ invoice.invoice_id }} - Sileen Boutique</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #D88E98;
+            --soft-pink: #FCEFF1;
+            --rose-gold: #C5908E;
+            --deep-burgundy: #5D3A3A;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .invoice-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 50px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border-radius: 12px;
+            border-top: 5px solid var(--primary-pink);
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--soft-pink);
+        }
+
+        .company-info h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--deep-burgundy);
+            margin: 0 0 10px 0;
+            font-size: 2rem;
+        }
+
+        .company-info p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .invoice-meta {
+            text-align: right;
+        }
+
+        .invoice-meta h2 {
+            margin: 0 0 10px 0;
+            color: var(--primary-pink);
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .invoice-meta p {
+            margin: 5px 0;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .client-info {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 8px;
+            border-left: 4px solid var(--rose-gold);
+        }
+
+        .client-info h3 {
+            color: var(--deep-burgundy);
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .client-info p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        .invoice-table th,
+        .invoice-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .invoice-table th {
+            background-color: var(--soft-pink);
+            color: var(--deep-burgundy);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .invoice-table th:last-child,
+        .invoice-table td:last-child {
+            text-align: right;
+        }
+
+        .totals {
+            margin-left: auto;
+            width: 300px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            color: #555;
+        }
+
+        .total-row.grand-total {
+            border-bottom: none;
+            border-top: 2px solid var(--primary-pink);
+            font-weight: bold;
+            color: var(--deep-burgundy);
+            font-size: 1.2rem;
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+
+        .invoice-footer {
+            margin-top: 50px;
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .print-btn {
+            display: block;
+            width: 200px;
+            margin: 30px auto 0;
+            padding: 12px 20px;
+            background-color: var(--primary-pink);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: background 0.3s;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        .print-btn:hover {
+            background-color: var(--rose-gold);
+        }
+
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+
+            .invoice-container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+
+            .print-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="invoice-container">
+        <!-- Header -->
+        <div class="invoice-header">
+            <div class="company-info">
+                <h1>Sileen Boutique</h1>
+                <p>Ramallah, Palestine</p>
+                <p>Phone: +970 599 000 000</p>
+                <p>Email: contact@sileenboutique.com</p>
+            </div>
+            <div class="invoice-meta">
+                <h2>Invoice</h2>
+                <p><strong>Invoice #:</strong> {{ invoice.invoice_id }}</p>
+                <p><strong>Date:</strong> {{ invoice.invoice_date.strftime('%Y-%m-%d') }}</p>
+                <p><strong>Order #:</strong> {{ invoice.sales_order_id }}</p>
+            </div>
+        </div>
+
+        <!-- Client Info -->
+        <div class="client-info">
+            <h3>Bill To:</h3>
+            <p><strong>{{ invoice.customer_name }}</strong></p>
+            <p>{{ invoice.customer_address or 'Address on File' }}</p>
+            <p>{{ invoice.customer_email }}</p>
+            <p>{{ invoice.customer_phone }}</p>
+        </div>
+
+        <!-- Items Table -->
+        <table class="invoice-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>
+                        {{ item.name }}
+                        {% if item.discount > 0 %}
+                        <br><small style="color: #888;">(Discount applied)</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ "%.2f"|format(item.unit_price) }}</td>
+                    <td>${{ "%.2f"|format(item.quantity * item.unit_price) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Totals -->
+        <div class="totals">
+            <div class="total-row">
+                <span>Subtotal:</span>
+                <span>${{ "%.2f"|format(invoice.amount) }}</span>
+            </div>
+            <div class="total-row">
+                <span>Tax (15%):</span>
+                <span>${{ "%.2f"|format(invoice.tax) }}</span>
+            </div>
+            <div class="total-row grand-total">
+                <span>Grand Total:</span>
+                <span>${{ "%.2f"|format(invoice.amount + invoice.tax) }}</span>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="invoice-footer">
+            <p><strong>Payment Status:</strong> {{ invoice.payment_status }}</p>
+            <p>Thank you for shopping with Sileen Boutique!</p>
+            <p>For any inquiries regarding this invoice, please contact our support team.</p>
+        </div>
+    </div>
+
+    <!-- Print Button (Hidden in print view) -->
+    <button onclick="window.print()" class="print-btn">Print Invoice</button>
+
+    <!-- Back to Orders link -->
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="{{ url_for('order_history') }}" style="color: #888; text-decoration: none;">&larr; Back to My
+            Orders</a>
+    </div>
+</body>
+
+</html>

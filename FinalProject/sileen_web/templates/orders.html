@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders | Sileen Boutique{% endblock %}
+
+{% block content %}
+<section class="products-page">
+    <div class="products-header">
+        <h1>Order History</h1>
+    </div>
+
+    <!-- Customer Statistics -->
+    {% if stats %}
+    <div
+        style="max-width: 800px; margin: 0 auto 30px; display: flex; justify-content: space-between; background: white; padding: 20px 40px; border-radius: 12px; box-shadow: var(--shadow-soft);">
+        <div style="text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-pink);">{{ stats.total_orders }}
+            </div>
+            <div style="font-size: 0.9rem; color: #666;">Total Orders</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-pink);">${{
+                "%.2f"|format(stats.total_spent) }}</div>
+            <div style="font-size: 0.9rem; color: #666;">Total Spent</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-pink);">${{
+                "%.2f"|format(stats.avg_order_value) }}</div>
+            <div style="font-size: 0.9rem; color: #666;">Avg. Order Value</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div style="max-width: 800px; margin: 0 auto;">
+        {% if orders %}
+        {% for order in orders %}
+        <div class="order-card"
+            style="background: white; border-radius: 12px; box-shadow: var(--shadow-soft); margin-bottom: 30px; overflow: hidden;">
+            <div class="order-header"
+                style="background: var(--soft-pink); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(216, 142, 152, 0.2);">
+                <div>
+                    <h3 style="margin: 0; color: var(--deep-burgundy);">Order #{{ order.sales_order_id }}</h3>
+                    <span style="font-size: 0.9rem; color: #666;">{{ order.order_date }}</span>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-weight: bold; color: var(--primary-pink); font-size: 1.2rem;">${{
+                        "%.2f"|format(order.total_amount) }}</div>
+                    <span style="font-size: 0.85rem; padding: 3px 10px; border-radius: 15px; 
+                        {% if order.status == 'Completed' %}background: #e8f5e9; color: #2e7d32;
+                        {% elif order.status == 'Pending' %}background: #fff3e0; color: #ef6c00;
+                        {% else %}background: #e3f2fd; color: #1565c0;{% endif %}">
+                        {{ order.status }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="order-items" style="padding: 20px;">
+                {% for item in order.order_items %}
+                <div class="order-item"
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #f5f5f5; padding-bottom: 15px;">
+                    <div style="display: flex; align-items: center;">
+                        <img src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.name }}"
+                            style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 15px;">
+                        <div>
+                            <h4 style="margin: 0; font-size: 1rem; color: var(--deep-burgundy);">{{ item.name }}</h4>
+                            <p style="margin: 5px 0 0; font-size: 0.9rem; color: #888;">Qty: {{ item.quantity }}</p>
+                            <!-- Return Button for Item -->
+                            <button data-order-id="{{ order.sales_order_id }}" data-item-id="{{ item.item_id }}"
+                                data-item-name="{{ item.name }}" data-max-qty="{{ item.quantity }}"
+                                onclick="openReturnModal(this)"
+                                style="margin-top: 5px; background: none; border: 1px solid var(--primary-pink); color: var(--primary-pink); padding: 3px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">
+                                Request Return
+                            </button>
+                        </div>
+                    </div>
+                    <div style="font-weight: bold; color: var(--deep-burgundy);">
+                        ${{ "%.2f"|format(item.unit_price) }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Invoice and Payment Status Link -->
+            <div class="order-footer"
+                style="padding: 15px 20px; background: #fafafa; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-size: 0.9rem; color: #666;">
+                    Payment Status: <span
+                        style="font-weight: bold; color: {% if order.payment_status == 'Paid' %}#2e7d32{% else %}#ef6c00{% endif %}">{{
+                        order.payment_status }}</span>
+                </div>
+                <a href="{{ url_for('view_invoice', order_id=order.sales_order_id) }}" class="btn"
+                    style="padding: 8px 15px; font-size: 0.9rem;">View Invoice</a>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state"
+            style="text-align: center; padding: 50px; background: white; border-radius: 12px; box-shadow: var(--shadow-soft);">
+            <p style="font-size: 1.2rem; color: #888; margin-bottom: 20px;">You haven't placed any orders yet.</p>
+            <a href="{{ url_for('products') }}" class="btn">Start Shopping</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Return Request Modal -->
+    <div id="returnModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 400px;">
+            <h3 style="margin-top: 0; color: var(--primary-pink);">Request Return</h3>
+            <p id="modalItemName" style="color: #666; margin-bottom: 20px;"></p>
+
+            <form action="{{ url_for('request_return') }}" method="POST">
+                <input type="hidden" id="modalOrderId" name="sales_order_id">
+                <input type="hidden" id="modalItemId" name="item_id">
+
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px;">Quantity to Return</label>
+                    <input type="number" id="modalQuantity" name="quantity" min="1" required
+                        style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 5px;">Reason for Return</label>
+                    <textarea name="reason" rows="3" required
+                        style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" onclick="closeReturnModal()"
+                        style="background: #f5f5f5; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer;">Cancel</button>
+                    <button type="submit"
+                        style="background: var(--primary-pink); color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer;">Submit
+                        Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openReturnModal(btn) {
+            const orderId = btn.getAttribute('data-order-id');
+            const itemId = btn.getAttribute('data-item-id');
+            const itemName = btn.getAttribute('data-item-name');
+            const maxQty = btn.getAttribute('data-max-qty');
+
+            document.getElementById('modalOrderId').value = orderId;
+            document.getElementById('modalItemId').value = itemId;
+            document.getElementById('modalItemName').textContent = 'Item: ' + itemName;
+
+            const qtyInput = document.getElementById('modalQuantity');
+            qtyInput.value = 1;
+            qtyInput.max = maxQty;
+
+            document.getElementById('returnModal').style.display = 'flex';
+        }
+
+        function closeReturnModal() {
+            document.getElementById('returnModal').style.display = 'none';
+        }
+
+        // Close on outside click
+        window.addEventListener('click', function (event) {
+            const modal = document.getElementById('returnModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        });
+    </script>
+</section>
+{% endblock %}
